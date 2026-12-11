@@ -1,0 +1,1 @@
+ALTER TABLE cases ALTER COLUMN account_uid SET NOT NULL;

@@ -1,0 +1,2 @@
+ALTER TABLE cases ALTER COLUMN doctor_first_name DROP NOT NULL;
+ALTER TABLE cases ALTER COLUMN doctor_last_name DROP NOT NULL;

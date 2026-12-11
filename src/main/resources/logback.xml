@@ -1,0 +1,68 @@
+<configuration>
+    <property name="SERVICE_NAME" value="${SERVICE_NAME:-cms-api}"/>
+    <property name="SERVICE_VERSION" value="${SERVICE_VERSION:-unknown}"/>
+    <property name="ENVIRONMENT" value="${ENVIRONMENT:-dev}"/>
+    <property name="PLATFORM" value="${PLATFORM:-server}"/>
+    <property name="HOST" value="${HOST_INSTANCE_ID}"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp>
+                    <fieldName>timestamp</fieldName>
+                    <pattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</pattern>
+                </timestamp>
+
+                <message>
+                    <fieldName>message</fieldName>
+                </message>
+
+                <logLevel>
+                    <fieldName>log.level</fieldName>
+                </logLevel>
+
+                <loggerName>
+                    <fieldName>logger</fieldName>
+                </loggerName>
+
+                <threadName>
+                    <fieldName>thread</fieldName>
+                </threadName>
+
+                <stackTrace>
+                    <fieldName>error.stack</fieldName>
+                </stackTrace>
+
+                <globalCustomFields>
+                    <customFields>
+                        {
+                        "service.name":"${SERVICE_NAME}",
+                        "service.version":"${SERVICE_VERSION}",
+                        "environment":"${ENVIRONMENT}",
+                        "platform":"${PLATFORM}",
+                        "host":"${HOST}"
+                        }
+                    </customFields>
+                </globalCustomFields>
+                <mdc>
+                    <!-- Not necessarily needed, but allows to disable these fields via MDC if desired
+                    <includeMdcKey>trace.id</includeMdcKey>
+                    <includeMdcKey>span.id</includeMdcKey>
+                    <includeMdcKey>user.uid</includeMdcKey>
+                    <includeMdcKey>service.name</includeMdcKey>
+                    <includeMdcKey>service.version</includeMdcKey>
+                    <includeMdcKey>environment</includeMdcKey>
+                    <includeMdcKey>platform</includeMdcKey>
+                    -->
+                </mdc>
+            </providers>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+    <logger name="io.netty" level="INFO"/>
+    <logger name="org.flywaydb" level="DEBUG"/>
+</configuration>

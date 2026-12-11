@@ -1,0 +1,1 @@
+ALTER TABLE comment_tags ADD COLUMN uid UUID NOT NULL UNIQUE DEFAULT gen_random_uuid();

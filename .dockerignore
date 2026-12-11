@@ -1,0 +1,15 @@
+.git
+.github
+.gradle
+.idea
+.junie
+.micronaut
+build
+terraform
+rds-terraform
+test-data-scripts
+terraform-rds-replica
+download-zip-lambda
+*.md
+*.http
+build*.sh

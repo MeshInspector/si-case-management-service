@@ -1,0 +1,1 @@
+ALTER TABLE comment_tags ADD COLUMN updated_by_uid UUID;

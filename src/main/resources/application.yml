@@ -1,0 +1,181 @@
+datasources:
+  default:
+    db-type: postgres
+    dialect: POSTGRES
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:cms}?currentSchema=${DB_SCHEMA:public}
+    username: ${DB_USERNAME:admin}
+    password: ${DB_PASSWORD:password}
+    transaction-manager-enabled: true
+    schema-generate: NONE
+
+flyway:
+  datasources:
+    default:
+      enabled: true
+      baseline-on-migrate: true
+      auto-migrate: true
+      default-schema: ${DB_SCHEMA:public}
+      schemas:
+        - ${DB_SCHEMA:public}
+      locations:
+        - classpath:db/migration
+
+aws:
+  s3:
+    bucket-name: ${S3_BUCKET_NAME:example-case-files}
+    region: ${AWS_REGION:us-east-1}
+  lambda:
+    zip-files-function-name: download-zip-lambda-${ENVIRONMENT:dev}
+
+domain-events:
+  bus-name: ${DOMAIN_EVENTS_BUS_NAME:domain-events}
+  source: case-management-service
+
+billing:
+  refinement:
+    charge-threshold: ${REFINEMENT_CHARGE_THRESHOLD:2}
+
+patient-viewer:
+  url: ${PATIENT_VIEWER_URL:`https://patient.smileinspector.io`}
+
+doctor-viewer:
+  url: ${DOCTOR_VIEWER_URL:`https://viewer.smileinspector.io`}
+
+embedded-viewer:
+  url: ${EMBEDDED_VIEWER_URL:`https://embedded-viewer.smileinspector.io`}
+
+web-app:
+  url: ${WEB_APP_URL:`https://app.smileinspector.io`}
+
+regional-storage:
+  default-region: ${DEFAULT_CASE_REGION:us-east-1}
+  account-region-table: ${ACCOUNT_REGION_TABLE:account-region}
+  region-settings-table: ${REGION_SETTINGS_TABLE:region-settings}
+  client-cache:
+    ttl-minutes: ${REGION_CLIENT_CACHE_TTL_MINUTES:30}
+    max-connections-per-client: ${REGION_CLIENT_MAX_CONNECTIONS:50}
+  settings-cache:
+    ttl-minutes: ${REGION_SETTINGS_CACHE_TTL_MINUTES:1440}
+    max-size: ${REGION_SETTINGS_CACHE_MAX_SIZE:10000}
+
+logger:
+  levels:
+    io.micronaut.flyway: DEBUG
+    org.flywaydb: DEBUG
+    io.micronaut.security: DEBUG
+    io.micronaut.data.query: TRACE
+
+micronaut:
+  application:
+    name: case-management-service
+  server:
+    default-content-type: application/json
+    cors:
+      enabled: true
+      configurations:
+        web:
+          allowed-origins:
+            - https://local.cms.io:3000
+          allowed-methods: [ GET, POST, PUT, PATCH, DELETE, OPTIONS ]
+          allowed-headers: [ Authorization, Content-Type, X-Requested-With, Accept, Origin ]
+  metrics:
+    enabled: true
+    export:
+      cloudwatch:
+        enabled: true
+  router:
+    static-resources:
+      cms-docs-public-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /cms-docs/public/res/**
+      cms-docs-public-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /cms-docs/public/swagger/**
+      cms-docs-public:
+        paths: classpath:META-INF/swagger/views/swagger-ui/public
+        mapping: /cms-docs/public/**
+      cms-docs-private-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /cms-docs/private/res/**
+      cms-docs-private-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /cms-docs/private/swagger/**
+      cms-docs-private:
+        paths: classpath:META-INF/swagger/views/swagger-ui/private
+        mapping: /cms-docs/private/**
+  security:
+    authentication: bearer
+    token:
+      jwt:
+        enabled: false # We check jwt on API Gateway, so we can disable it here
+      propagation:
+        enabled: true
+        header:
+          header-name: "Authorization"
+          enabled: true
+        service-id-regex: "(users-api|zip-files-api)"
+    oauth2:
+      enabled: false
+    endpoints:
+      login:
+        enabled: false
+      logout:
+        enabled: false
+    intercept-url-map:
+      - access: isAnonymous()
+        pattern: /cms-docs/**
+  http:
+    services:
+      users-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        connect-timeout: 5s
+        read-timeout: 10s
+        connect-ttl: 50s
+        connection-pool-idle-timeout: 30s
+        pool:
+          enabled: true
+      zip-files-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+      patient-viewer-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        connect-timeout: 5s
+        read-timeout: 120s
+      billing-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        connect-timeout: 5s
+        read-timeout: 30s
+        connect-ttl: 50s
+        connection-pool-idle-timeout: 30s
+        pool:
+          enabled: true
+      metrics-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        connect-timeout: 5s
+        read-timeout: 10s
+        connect-ttl: 50s
+        connection-pool-idle-timeout: 30s
+        pool:
+          enabled: true
+  data:
+    pageable:
+      default-page-size: 10
+      max-page-size: 5000
+  serde:
+    serialization:
+      inclusion: ALWAYS
+  aws:
+    apache-client:
+      socket-timeout: 10m
+      connection-timeout: 10s
+app:
+  metadata:
+    service-name: ${NEW_RELIC_APP_NAME:cms-api}
+    service-version: "1.0.0"
+    environment: ${ENVIRONMENT:local}
+    host: ${HOST_INSTANCE_ID:unknown-host}

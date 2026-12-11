@@ -1,0 +1,7 @@
+logger:
+  levels:
+    ROOT: INFO
+    io.micronaut.flyway: WARN
+    org.flywaydb: WARN
+    io.micronaut.security: WARN
+    io.micronaut.data.query: WARN

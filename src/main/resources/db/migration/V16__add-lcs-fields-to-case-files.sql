@@ -1,0 +1,4 @@
+ALTER TABLE case_files
+    ADD COLUMN IF NOT EXISTS checksum VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS file_size BIGINT,
+    ADD COLUMN IF NOT EXISTS file_modified_date TIMESTAMP;

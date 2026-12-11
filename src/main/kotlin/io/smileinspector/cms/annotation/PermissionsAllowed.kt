@@ -1,0 +1,5 @@
+package io.smileinspector.cms.annotation
+
+import io.micronaut.security.annotation.Secured
+
+typealias PermissionsAllowed = Secured
