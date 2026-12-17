@@ -21,9 +21,14 @@ open class EventBridgeDomainEventSender(
     open fun onDomainEvent(event: DomainEvent) {
         try {
             val response = eventBridgeClient.putEvents { it.entries(toEntry(event)) }
+            val entry = response.entries().first()
             if (response.failedEntryCount() > 0) {
-                val failure = response.entries().first()
-                logger.error("Failed to publish ${event.detailType} event ${event.eventId}: ${failure.errorCode()} ${failure.errorMessage()}")
+                logger.error("Failed to publish ${event.detailType} event ${event.eventId}: ${entry.errorCode()} ${entry.errorMessage()}")
+            } else {
+                logger.info(
+                    "Published ${event.detailType} event ${event.eventId} of case ${event.data.caseCode} " +
+                        "for account ${event.accountUid}, EventBridge id ${entry.eventId()}"
+                )
             }
         } catch (e: Exception) {
             logger.error("Failed to publish ${event.detailType} event ${event.eventId}", e)
