@@ -319,6 +319,30 @@ class CaseHistoryControllerTest(
                     "AI CBCT segmentation job of Test User failed: Segmentation aborted"
             }
 
+            it("[204] names a final position job in the history") {
+                val createdCase = caseService.create(
+                    CaseDto(
+                        doctorFirstName = "Dr",
+                        doctorLastName = "Jobs",
+                        patientFirstName = "Job",
+                        patientLastName = "Final",
+                        caseName = "Job Final Position Case"
+                    )
+                )
+
+                jobEvent(
+                    createdCase.code,
+                    mapOf("event" to "STARTED", "jobType" to "FINAL_POSITION", "jobId" to UUID.randomUUID())
+                ).status shouldBe HttpStatus.NO_CONTENT
+
+                val body = client.toBlocking().exchange(
+                    HttpRequest.GET<Any>("/v1/cases/${createdCase.code}/history"),
+                    Argument.of(PaginatedHistoryListResponse::class.java)
+                ).body()
+                body.items.single { it.eventType == CaseEventType.AI_JOB_STARTED.name }.actionDescription shouldBe
+                    "AI final position job was started by Test User."
+            }
+
             it("[400] refuses an event outside the fixed list") {
                 val createdCase = caseService.create(
                     CaseDto(
