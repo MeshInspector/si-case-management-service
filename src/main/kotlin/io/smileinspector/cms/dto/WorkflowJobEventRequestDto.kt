@@ -12,6 +12,7 @@ enum class WorkflowJobType(val label: String) {
     ARTICULATION("AI articulation"),
     CBCT_SEGMENTATION("AI CBCT segmentation"),
     MODEL_PREPARATION("Model preparation"),
+    FINAL_POSITION("AI final position"),
 }
 
 @Serdeable
